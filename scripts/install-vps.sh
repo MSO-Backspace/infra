@@ -6,6 +6,8 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 install -m 0644 "$repo/compose/nginx/vps-backspace.conf" /etc/nginx/sites-available/backspace
 ln -sf /etc/nginx/sites-available/backspace /etc/nginx/sites-enabled/backspace
+# заменить стоковый default на catch-all 444
+install -m 0644 "$repo/compose/nginx/vps-default.conf" /etc/nginx/sites-available/default
 nginx -t
 systemctl reload nginx
 
