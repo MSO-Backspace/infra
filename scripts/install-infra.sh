@@ -41,7 +41,11 @@ if [ ! -f /opt/backspace/shared/tunnel.env ]; then
   chmod 0644 /opt/backspace/shared/tunnel.env
 fi
 
-# 5. systemd-юниты
+# 5. Скрипты бэкапа рядом с env-файлами (юниты ссылаются на /opt/backspace/shared)
+install -m 0755 "$repo/scripts/backup.sh" /opt/backspace/shared/backup.sh
+install -m 0755 "$repo/scripts/backup-offsite.sh" /opt/backspace/shared/backup-offsite.sh
+
+# 6. systemd-юниты
 install -m 0644 "$repo/systemd/backspace-tunnel.service" /etc/systemd/system/
 install -m 0644 "$repo/systemd/backspace-mail-tunnel.service" /etc/systemd/system/
 install -m 0644 "$repo/systemd/backspace-backup.service" /etc/systemd/system/
