@@ -23,6 +23,11 @@
 | Онбординг и Plane-инструкция | `infra/docs/onboarding.md`, `infra/docs/plane-setup.md` | — |
 | Проект в реестре | `devops_projects` → `backspace-site` | set |
 
+Защиты заявки проверены через VPS: повтор того же email в тот же день → `409` problem+json,
+6 быстрых запросов с одного IP → `429` (сначала на VPS `limit_req`, затем в api), nginx-лимит
+не пускает флуд до приложения. На staging лимиты подняты до 100/час, на prod — 5/час.
+Локальный прогон CI-команд: api 10 тестов, notify 5, web 3 — всё зелёное, дерево чистое.
+
 Смоук целиком (2026-12-04): `curl -H 'Host: staging.backspace-msu.ru' -X POST .../api/applications` → 201,
 запись в БД, notify в DRY_RUN пишет письмо/телеграм/Plane в лог. Письма и Plane реально не отправлялись.
 
