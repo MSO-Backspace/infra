@@ -30,8 +30,9 @@ else
   fi
 fi
 
-# 2. Подъём
-TAG="$tag" docker compose -f "$repo/compose/compose.stack.yml" up -d --remove-orphans
+# 2. Подъём (compose лежит рядом с .env, чтобы env_file: .env резолвился)
+cp "$repo/compose/compose.stack.yml" "$dir/docker-compose.yml"
+TAG="$tag" docker compose -f "$dir/docker-compose.yml" up -d --remove-orphans
 
 # 3. Проверка готовности
 for i in $(seq 1 30); do
