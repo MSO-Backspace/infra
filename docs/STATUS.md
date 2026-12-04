@@ -1,0 +1,47 @@
+# Статус каркаса (M0)
+
+Обновлено: 2026-12-04. Цель M0 — всё готово к старту обучения 11.01.2027.
+
+## Готово и проверено
+
+| Что | Где | Проверка |
+|---|---|---|
+| Контекст, ADR, спеки | `infra/CONTEXT.md`, `infra/docs/adr/`, `infra/docs/specs/` | — |
+| api (FastAPI, форма заявки, outbox) | `/home/hermes_user/BackSpace/api` | 10 тестов, ruff, mypy, alembic |
+| notify (воркер outbox, smtp/telegram/plane) | `/home/hermes_user/BackSpace/notify` | 5 тестов, dry-run лог |
+| web (лендинг + форма, RU) | `/home/hermes_user/BackSpace/web` | lint, 3 теста, build |
+| LXC hermes-backspace | 192.168.1.80, VMID 120 | docker, nginx, systemd |
+| staging | `staging.backspace-msu.ru` (HTTP через VPS) | GET / 200, POST заявки 201, outbox `done` |
+| Деплой | `/opt/backspace/shared/infra/scripts/deploy.sh` | `deploy.sh staging local` отработал |
+| Туннели | systemd `backspace-tunnel`, `backspace-mail-tunnel` | active, VPS 127.0.0.1:18120 и :2232 |
+| Бэкап | `backspace-backup.timer` 03:30 + cron 03:40 оффсайт | `staging.sql.gz` создан |
+| Проект в реестре | `devops_projects` → `backspace-site` | set |
+
+Смоук целиком: `curl -H 'Host: staging.backspace-msu.ru' -X POST .../api/applications` → 201,
+запись в БД, notify в DRY_RUN пишет письмо/телеграм/Plane в лог. Письма и Plane реально не отправлялись.
+
+## Блокеры (нужно от Егора)
+
+1. **GitHub org `backspace-msu`** — создать через web UI (gh залогинен как egormswertik).
+   После этого: `git remote add origin ...` и push всех четырёх репо, включить ветки/защиту.
+2. **Домен `backspace-msu.ru`** — купить (250–350₽/год), NS на Cloudflare, A-записи на VPS
+   168.113.172.81 (proxied=false), затем `certbot --nginx`.
+3. **Plane**: создать проект `Website` в workspace `Backspace_KS`, выдать API-токен →
+   заполнить `PLANE_PROJECT_ID`, `PLANE_API_KEY` в `/opt/backspace/prod/.env` и staging.
+4. **Telegram**: bot token + chat_id КС → `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+5. **Turnstile**: site key в `web/.env` (VITE_TURNSTILE_SITE_KEY), secret в `.env` стенда.
+6. **Контент**: тексты, лого, фото (из VK), контакты, девиз — к концу января.
+7. **15 почт** (12 кандов + 3 лида) — для Plane/GitHub-аккаунтов и онбординга.
+
+## Что осталось до M0
+
+- push в GitHub + реальный CI (сейчас CI-файлы готовы, но не запускались);
+- prod-стенд (compose готов, поднимется после домена/TLS);
+- онбординг-док и шаблон issue в Plane (пишется после проекта Website);
+- подключить логи LXC в VictoriaLogs (CT103:5140) — см. `infra/README.md`.
+
+## Следующие шаги для меня
+
+1. Дождаться org/домена/token → push + DNS + TLS + prod deploy.
+2. Onboarding (`infra/docs/onboarding.md`) + Plane-проект и шаблон issue.
+3. Реальный тест письма через postfix VPS (без DRY_RUN) и чистая заявка на staging.
