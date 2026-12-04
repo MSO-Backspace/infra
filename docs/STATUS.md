@@ -11,8 +11,11 @@
 | notify (воркер outbox, smtp/telegram/plane) | `/home/hermes_user/BackSpace/notify` | 5 тестов, dry-run лог |
 | web (лендинг + форма, RU) | `/home/hermes_user/BackSpace/web` | lint, 3 теста, build |
 | LXC hermes-backspace | 192.168.1.80, VMID 120 | docker, nginx, systemd |
-| staging | `staging.backspace-msu.ru` (HTTP через VPS) | GET / 200, POST заявки 201, outbox `done` |
-| Деплой | `/opt/backspace/shared/infra/scripts/deploy.sh` | `deploy.sh staging local` отработал |
+| staging | `staging.backspace-msu.ru` (HTTP через VPS) | GET / 200, POST заявки 201, outbox `done`, `smoke-staging.sh` ok |
+| prod | `backspace-msu.ru` (HTTP через VPS, DNS ещё нет) | GET / 200, /healthz 200 |
+| Почта | tunnel → VPS postfix → maildir | тест-письмо `noreply@backspace-msu.ru` → `invites@` доставлено (status=sent, relay=virtual) |
+| Деплой | `/opt/backspace/shared/infra/scripts/deploy.sh` | staging и prod подняты с `TAG=local` |
+| CI-деплой | `deploy-staging.yml` в 4 репо + `smoke-staging.sh` | файлы готовы; ждут org и секреты |
 | Туннели | systemd `backspace-tunnel`, `backspace-mail-tunnel` | active, VPS 127.0.0.1:18120 и :2232 |
 | Бэкап | `backspace-backup.timer` 03:30 + cron 03:40 оффсайт | `staging.sql.gz` создан |
 | Логи | VictoriaLogs CT103: tag `backspace-staging/*`, время UTC | curl-запрос в VL вернул строки api/notify |
