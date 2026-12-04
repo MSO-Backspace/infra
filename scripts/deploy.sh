@@ -15,6 +15,7 @@ case "$env" in
 esac
 
 cd "$dir"
+set -a; . ./.env; set +a
 echo "{\"event\":\"deploy_start\",\"env\":\"$env\",\"tag\":\"$tag\",\"time\":\"$(date -Is)\"}"
 
 # 1. Исходники и образы (только для TAG=local)
