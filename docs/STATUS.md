@@ -35,6 +35,13 @@
 На VPS стоковый default-vhost заменён catch-all `return 444`: неизвестные Host не получают
 ни сайт, ни страницу nginx (prod/staging/plane при этом 200/200/301).
 
+Прод-контур без Telegram/Plane проверен по-настоящему (2026-12-04): заявка на
+`backspace-msu.ru` → `201`, outbox `done`, письмо `noreply@backspace-msu.ru → invites@` доставлено
+(`status=sent (delivered to maildir)`), в логах notify — `telegram_skipped_unconfigured` и
+`plane_skipped_unconfigured`. Ненастроенные каналы больше не заваливают событие в ретраи
+(коммит notify `e666f52`). Замечание: OpenDKIM пока не подписывает новый домен — ключ и DNS
+добавляются вместе с покупкой домена.
+
 Смоук целиком (2026-12-04): `curl -H 'Host: staging.backspace-msu.ru' -X POST .../api/applications` → 201,
 запись в БД, notify в DRY_RUN пишет письмо/телеграм/Plane в лог. Письма и Plane реально не отправлялись.
 
