@@ -12,7 +12,7 @@ ExecStart=/bin/sh -c 'exec /usr/bin/ssh -NT \
   -o ServerAliveCountMax=3 \
   -o StrictHostKeyChecking=accept-new \
   -i /opt/backspace/shared/id_tunnel \
-  -L 127.0.0.1:2525:localhost:25 \
+  -L 172.17.0.1:2525:localhost:25 \
   root@$VPS_HOST'
 Restart=always
 RestartSec=5
