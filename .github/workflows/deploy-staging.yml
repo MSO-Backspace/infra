@@ -1,0 +1,20 @@
+name: deploy-staging
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH deploy (infra only, образы не пересобираются)
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          HOST: ${{ secrets.STAGING_HOST }}
+          PORT: ${{ secrets.STAGING_SSH_PORT }}
+        run: |
+          install -m 600 /dev/stdin /tmp/deploy_key <<<"$SSH_KEY"
+          ssh -i /tmp/deploy_key -p "${PORT:-2232}" -o StrictHostKeyChecking=accept-new \
+            -o IdentitiesOnly=yes "deploy@${HOST}" \
+            "/opt/backspace/shared/infra/scripts/deploy.sh staging local"
