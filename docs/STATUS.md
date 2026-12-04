@@ -15,9 +15,12 @@
 | Деплой | `/opt/backspace/shared/infra/scripts/deploy.sh` | `deploy.sh staging local` отработал |
 | Туннели | systemd `backspace-tunnel`, `backspace-mail-tunnel` | active, VPS 127.0.0.1:18120 и :2232 |
 | Бэкап | `backspace-backup.timer` 03:30 + cron 03:40 оффсайт | `staging.sql.gz` создан |
+| Логи | VictoriaLogs CT103: tag `backspace-staging/*`, время UTC | curl-запрос в VL вернул строки api/notify |
+| Бэкап/рестор | `staging.sql.gz` → scratch-БД | строка `Restore Test` найдена после восстановления |
+| Онбординг и Plane-инструкция | `infra/docs/onboarding.md`, `infra/docs/plane-setup.md` | — |
 | Проект в реестре | `devops_projects` → `backspace-site` | set |
 
-Смоук целиком: `curl -H 'Host: staging.backspace-msu.ru' -X POST .../api/applications` → 201,
+Смоук целиком (2026-12-04): `curl -H 'Host: staging.backspace-msu.ru' -X POST .../api/applications` → 201,
 запись в БД, notify в DRY_RUN пишет письмо/телеграм/Plane в лог. Письма и Plane реально не отправлялись.
 
 ## Блокеры (нужно от Егора)
@@ -35,7 +38,8 @@
 
 ## Что осталось до M0
 
-- push в GitHub + реальный CI (сейчас CI-файлы готовы, но не запускались);
+- push в GitHub + реальный CI (файлы готовы; нужен org). Для CI-деплоя по SSH решить:
+  открывать `GatewayPorts` на VPS:2232 или ходить двойным прыжком — порт наружу не открываю без просьбы;
 - prod-стенд (compose готов, поднимется после домена/TLS);
 - онбординг-док и шаблон issue в Plane (пишется после проекта Website);
 - подключить логи LXC в VictoriaLogs (CT103:5140) — см. `infra/README.md`.
