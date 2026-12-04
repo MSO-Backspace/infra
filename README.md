@@ -15,7 +15,7 @@
 ```
 интернет → Cloudflare DNS (proxied=false)
          → VPS spb-ru: nginx :80/:443 (TLS через certbot)
-         → SSH reverse tunnel 127.0.0.1:18090 → LXC:80
+         → SSH reverse tunnel 127.0.0.1:18120 → LXC:80
          → LXC nginx (слушает 80, выбирает стенд по Host)
          → docker: web:8080|8081, api:8100|8101 (только 127.0.0.1)
 ```
