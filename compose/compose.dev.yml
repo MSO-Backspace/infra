@@ -1,0 +1,29 @@
+# Локальная разработка: только база и почтовый ящик.
+# api / notify / web запускаются на хосте (uv run uvicorn / npm run dev).
+name: backspace-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: backspace
+      POSTGRES_PASSWORD: backspace
+      POSTGRES_DB: backspace
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U backspace -d backspace"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.20
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # web UI
+
+volumes:
+  pgdata:

@@ -1,0 +1,6 @@
+[Unit]
+Description=BackSpace database backup
+
+[Service]
+Type=oneshot
+ExecStart=/opt/backspace/shared/backup.sh

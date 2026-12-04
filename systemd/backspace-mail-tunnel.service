@@ -1,0 +1,21 @@
+[Unit]
+Description=BackSpace mail tunnel LXC -> VPS postfix (127.0.0.1:2525 -> :25)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/opt/backspace/shared/tunnel.env
+ExecStart=/usr/bin/ssh -NT \
+  -o ExitOnForwardFailure=yes \
+  -o ServerAliveInterval=30 \
+  -o ServerAliveCountMax=3 \
+  -o StrictHostKeyChecking=accept-new \
+  -i /opt/backspace/shared/id_tunnel \
+  -L 127.0.0.1:2525:localhost:25 \
+  root@$VPS_HOST
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
