@@ -15,14 +15,14 @@
 ```
 интернет → Cloudflare DNS (proxied=false)
          → VPS spb-ru: nginx :80/:443 (TLS через certbot)
-         → SSH reverse tunnel 127.0.0.1:18080 → LXC:80
+         → SSH reverse tunnel 127.0.0.1:18090 → LXC:80
          → LXC nginx (слушает 80, выбирает стенд по Host)
          → docker: web:8080|8081, api:8100|8101 (только 127.0.0.1)
 ```
 
 - Отдельный Postgres в каждом стенде (два compose-проекта), сеть docker у каждого своя.
 - Почта: notify → `127.0.0.1:2525` → SSH-туннель на VPS → postfix :25 (свой домен, без ESP).
-  Второй туннель на VPS держит reverse-порты сайта и SSH для CI (`2222`).
+  Второй туннель на VPS держит reverse-порты сайта и SSH для CI (`2232`).
 - Образы: `ghcr.io/backspace-msu/backspace-{api,notify,web}:sha-<commit>`.
   До публичного GitHub-org деплой staging работает на локально собранных образах с тегом `local`.
 

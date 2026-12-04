@@ -1,5 +1,5 @@
 [Unit]
-Description=BackSpace reverse tunnel LXC -> VPS (site 18080, ci ssh 2222)
+Description=BackSpace reverse tunnel LXC -> VPS (site 18090, ci ssh 2232)
 After=network-online.target
 Wants=network-online.target
 
@@ -12,8 +12,8 @@ ExecStart=/usr/bin/ssh -NT \
   -o ServerAliveCountMax=3 \
   -o StrictHostKeyChecking=accept-new \
   -i /opt/backspace/shared/id_tunnel \
-  -R 127.0.0.1:18080:127.0.0.1:80 \
-  -R 127.0.0.1:2222:127.0.0.1:22 \
+  -R 127.0.0.1:18090:127.0.0.1:80 \
+  -R 127.0.0.1:2232:127.0.0.1:22 \
   root@$VPS_HOST
 Restart=always
 RestartSec=5
