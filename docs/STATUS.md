@@ -28,6 +28,13 @@
 не пускает флуд до приложения. На staging лимиты подняты до 100/час, на prod — 5/час.
 Локальный прогон CI-команд: api 10 тестов, notify 5, web 3 — всё зелёное, дерево чистое.
 
+Визуальная проверка (2026-12-04): staging снят живым Chromium — главная и `/join` рендерятся
+корректно (`/home/hermes_user/BackSpace/.tmp/shots/home.png`, `join.png`).
+Бэкап: `backup-offsite.sh` вручную — дамп в `/var/backups/backspace/2026-12-04` на VPS.
+Прод-заголовки: nosniff, X-Frame-Options DENY, Referrer-Policy. 40 КБ тело → 413.
+На VPS стоковый default-vhost заменён catch-all `return 444`: неизвестные Host не получают
+ни сайт, ни страницу nginx (prod/staging/plane при этом 200/200/301).
+
 Смоук целиком (2026-12-04): `curl -H 'Host: staging.backspace-msu.ru' -X POST .../api/applications` → 201,
 запись в БД, notify в DRY_RUN пишет письмо/телеграм/Plane в лог. Письма и Plane реально не отправлялись.
 
