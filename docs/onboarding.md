@@ -33,7 +33,7 @@
 
 - `web` — React 19 + Vite + TypeScript, стили CSS Modules.
 - `api` — Python 3.12 + FastAPI + SQLAlchemy + Alembic.
-- `notify` — Python-воркер: письма, Telegram, задачи в Plane.
+- `notify` — Python-воркер: письма и задачи в Plane.
 - `infra` — docker-compose, nginx, туннели, деплой. Трогать только с лидом.
 
 ## Цикл работы (2 недели)

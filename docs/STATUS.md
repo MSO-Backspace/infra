@@ -8,7 +8,7 @@
 |---|---|---|
 | Контекст, ADR, спеки | `infra/CONTEXT.md`, `infra/docs/adr/`, `infra/docs/specs/` | — |
 | api (FastAPI, форма заявки, outbox) | `/home/hermes_user/BackSpace/api` | 10 тестов, ruff, mypy, alembic |
-| notify (воркер outbox, smtp/telegram/plane) | `/home/hermes_user/BackSpace/notify` | 5 тестов, dry-run лог |
+| notify (воркер outbox, smtp/plane) | `/home/hermes_user/BackSpace/notify` | 8 тестов, dry-run лог |
 | web (лендинг + форма, RU) | `/home/hermes_user/BackSpace/web` | lint, 3 теста, build |
 | LXC hermes-backspace | 192.168.1.80, VMID 120 | docker, nginx, systemd |
 | staging | `staging.backspace-msu.ru` (HTTP через VPS) | GET / 200, POST заявки 201, outbox `done`, `smoke-staging.sh` ok |
@@ -35,11 +35,10 @@
 На VPS стоковый default-vhost заменён catch-all `return 444`: неизвестные Host не получают
 ни сайт, ни страницу nginx (prod/staging/plane при этом 200/200/301).
 
-Прод-контур без Telegram/Plane проверен по-настоящему (2026-12-04): заявка на
+Прод-контур с почтой (Plane ещё не подключён) проверен по-настоящему (2026-12-04): заявка на
 `backspace-msu.ru` → `201`, outbox `done`, письмо `noreply@backspace-msu.ru → invites@` доставлено
-(`status=sent (delivered to maildir)`), в логах notify — `telegram_skipped_unconfigured` и
-`plane_skipped_unconfigured`. Ненастроенные каналы больше не заваливают событие в ретраи
-(коммит notify `e666f52`). Замечание: OpenDKIM пока не подписывает новый домен — ключ и DNS
+(`status=sent (delivered to maildir)`), в логах notify — `plane_skipped_unconfigured`. Канал Plane
+пропускается, пока нет токена (коммит notify `ed831b8`); Telegram-канал удалён как не входивший в ТЗ. Замечание: OpenDKIM пока не подписывает новый домен — ключ и DNS
 добавляются вместе с покупкой домена.
 
 Смоук целиком (2026-12-04): `curl -H 'Host: staging.backspace-msu.ru' -X POST .../api/applications` → 201,
@@ -53,7 +52,6 @@
    168.113.172.81 (proxied=false), затем `certbot --nginx`.
 3. **Plane**: создать проект `Website` в workspace `Backspace_KS`, выдать API-токен →
    заполнить `PLANE_PROJECT_ID`, `PLANE_API_KEY` в `/opt/backspace/prod/.env` и staging.
-4. **Telegram**: bot token + chat_id КС → `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 5. **Turnstile**: site key в `web/.env` (VITE_TURNSTILE_SITE_KEY), secret в `.env` стенда.
 6. **Контент**: тексты, лого, фото (из VK), контакты, девиз — к концу января.
 7. **15 почт** (12 кандов + 3 лида) — для Plane/GitHub-аккаунтов и онбординга.

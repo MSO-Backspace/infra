@@ -70,7 +70,7 @@
 | topic | кому | назначение |
 |---|---|---|
 | `confirmation_email` | кандидат | письмо «заявка принята» |
-| `application_created` | КС | issue в Plane + сообщение в Telegram |
+| `application_created` | КС | issue в Plane |
 
 ## Middleware-стек
 

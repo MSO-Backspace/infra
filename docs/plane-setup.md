@@ -15,7 +15,7 @@ Plane: https://plane.egorm-swertik.ru, workspace `Backspace_KS`.
 
 - `web` — сайт (лид web)
 - `api` — форма, БД, контракт (лид api)
-- `notify` — письма/Telegram/Plane (лид notify)
+- `notify` — письма/Plane (лид notify)
 - `infra` — деплой, туннели, домен (Егор + лид infra)
 
 ## 4. Метки
