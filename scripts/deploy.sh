@@ -15,6 +15,7 @@ case "$env" in
 esac
 
 cd "$dir"
+# shellcheck source=/dev/null
 set -a; . ./.env; set +a
 echo "{\"event\":\"deploy_start\",\"env\":\"$env\",\"tag\":\"$tag\",\"time\":\"$(date -Is)\"}"
 
@@ -22,7 +23,7 @@ echo "{\"event\":\"deploy_start\",\"env\":\"$env\",\"tag\":\"$tag\",\"time\":\"$
 if [ "$tag" = "local" ]; then
   for svc in api notify web; do
     [ -d "$src/$svc" ] || { echo "нет $src/$svc — скопируйте исходники" >&2; exit 1; }
-    docker build -q -t "ghcr.io/backspace-msu/backspace-$svc:local" "$src/$svc"
+    docker build -q -t "ghcr.io/mso-backspace/backspace-$svc:local" "$src/$svc"
   done
 else
   if [ -n "${GHCR_TOKEN:-}" ]; then
@@ -35,7 +36,7 @@ cp "$repo/compose/compose.stack.yml" "$dir/docker-compose.yml"
 TAG="$tag" docker compose -f "$dir/docker-compose.yml" up -d --remove-orphans
 
 # 3. Проверка готовности
-for i in $(seq 1 30); do
+for _ in $(seq 1 30); do
   if curl -fsS "http://127.0.0.1:${API_PORT:-8100}/healthz" >/dev/null 2>&1; then
     break
   fi

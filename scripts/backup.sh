@@ -11,6 +11,7 @@ for env in prod staging; do
   envfile="$root/$env/.env"
   [ -f "$envfile" ] || continue
   # shellcheck disable=SC1090
+  # shellcheck source=/dev/null
   set -a; source "$envfile"; set +a
   container="$(docker ps --filter "label=com.docker.compose.project=backspace-$env" --filter "label=com.docker.compose.service=postgres" -q | head -1)"
   [ -n "$container" ] || { echo "{\"event\":\"backup_skip\",\"env\":\"$env\",\"reason\":\"no container\"}"; continue; }

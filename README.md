@@ -23,7 +23,7 @@
 - Отдельный Postgres в каждом стенде (два compose-проекта), сеть docker у каждого своя.
 - Почта: notify → `127.0.0.1:2525` → SSH-туннель на VPS → postfix :25 (свой домен, без ESP).
   Второй туннель на VPS держит reverse-порты сайта и SSH для CI (`2232`).
-- Образы: `ghcr.io/backspace-msu/backspace-{api,notify,web}:sha-<commit>`.
+- Образы: `ghcr.io/mso-backspace/backspace-{api,notify,web}:sha-<commit>`.
   До публичного GitHub-org деплой staging работает на локально собранных образах с тегом `local`.
 
 ## Установка LXC (разово)
