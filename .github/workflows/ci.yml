@@ -13,6 +13,7 @@ jobs:
       - name: shellcheck
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
-          shellcheck scripts/*.sh
+          # SC1090/SC1091: .env-файлы генерируются на месте, их не прочитать статически
+          shellcheck -e SC1090,SC1091 scripts/*.sh
       - name: compose config
         run: make infra-check
