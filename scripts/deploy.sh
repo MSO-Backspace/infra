@@ -3,6 +3,10 @@
 # TAG=local — собрать образы из /opt/backspace/shared/src; иначе — docker compose pull.
 set -euo pipefail
 
+# Один деплой за раз: CI разных репо может прийти одновременно.
+exec 9>/var/lock/backspace-deploy.lock
+flock -w 600 9 || { echo "deploy lock timeout" >&2; exit 1; }
+
 env="${1:-staging}"
 tag="${2:-local}"
 dir="/opt/backspace/${env}"
