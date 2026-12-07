@@ -1,6 +1,6 @@
 # Статус каркаса (M0)
 
-Обновлено: 2026-12-04. Цель M0 — всё готово к старту обучения 11.01.2027.
+Обновлено: 2026-12-07. Цель M0 — всё готово к старту обучения 11.01.2027.
 
 ## Готово и проверено
 
@@ -15,8 +15,8 @@
 | prod | `backspace-msu.ru` (HTTP через VPS, DNS ещё нет) | GET / 200, /healthz 200 |
 | Почта | tunnel → VPS postfix → maildir | тест-письмо `noreply@backspace-msu.ru` → `invites@` доставлено (status=sent, relay=virtual) |
 | Деплой | `/opt/backspace/shared/infra/scripts/deploy.sh` | staging и prod подняты с `TAG=local` |
-| CI-деплой | `deploy-staging.yml` в 4 репо + `smoke-staging.sh` | CI зелёный; деплой ждёт секреты `STAGING_*` |
-| Туннели | systemd `backspace-tunnel`, `backspace-mail-tunnel` | active, VPS 127.0.0.1:18120 и :2232 |
+| CI-деплой | `deploy-staging.yml` в 4 репо: push в main → rsync в `/opt/backspace/staging/src` → `sudo deploy.sh staging local` | прогон 07.12: все 4 зелёные, staging пересобран, `/healthz` ok |
+| Туннели | systemd `backspace-tunnel`, `backspace-mail-tunnel` | active, VPS `127.0.0.1:18120` и `0.0.0.0:2232` (только ключ, пароли в sshd LXC выключены) |
 | Бэкап | `backspace-backup.timer` 03:30 + cron 03:40 оффсайт | `staging.sql.gz` создан |
 | Логи | VictoriaLogs CT103: tag `backspace-staging/*`, время UTC | curl-запрос в VL вернул строки api/notify |
 | Бэкап/рестор | `staging.sql.gz` → scratch-БД | строка `Restore Test` найдена после восстановления |
@@ -41,27 +41,27 @@
 пропускается, пока нет токена (коммит notify `ed831b8`); Telegram-канал удалён как не входивший в ТЗ. Замечание: OpenDKIM пока не подписывает новый домен — ключ и DNS
 добавляются вместе с покупкой домена.
 
-GitHub (2026-12-07): организация `MSO-Backspace` (Free) создана; четыре публичных репо
-`api`, `notify`, `web`, `infra` с веткой `main`; на всех включена защита: PR + 1 approve,
-обязательные зелёные проверки (`checks`, для сервисов ещё `image`), линейная история,
-запрет force-push. CI зелёный на всех четырёх (api/notify/web/infra). Workflow
-`deploy-staging` пока пропускается: секреты `STAGING_*` не заданы.
+GitHub (2026-12-07): организация `MSO-Backspace` (Free), четыре публичных репо
+`api`, `notify`, `web`, `infra`, ветка `main`; защита: PR + 1 approve, обязательные
+проверки (`checks`, для сервисов ещё `image`), линейная история, запрет force-push.
+CI зелёный. CI-деплой включён: секреты `STAGING_SSH_KEY/HOST/SSH_PORT` заданы, GitHub
+ходит на LXC через VPS `:2232` (ключ только для `deploy`, sudo разрешён ровно на
+`deploy.sh staging local`; пароли в sshd LXC выключены). Деплой идёт rsync'ом исходников
+и локальной сборкой образов на LXC (GHCR-образы CI собирает, но LXC их пока не тянет —
+для pull нужен токен пакетов). Параллельные пуш�� в разные репо сериализуются flock.
 
 Смоук целиком (2026-12-04): `curl -H 'Host: staging.backspace-msu.ru' -X POST .../api/applications` → 201,
 запись в БД, notify в DRY_RUN пишет письмо/телеграм/Plane в лог. Письма и Plane реально не отправлялись.
 
 ## Блокеры (нужно от Егора)
 
-1. **GitHub** — сделано: org `MSO-Backspace`, 4 публичных репо, защита main, зелёный CI.
-   Осталось для CI-деплоя: секреты `STAGING_SSH_KEY`, `STAGING_HOST`, `STAGING_SSH_PORT`,
-   `GHCR_TOKEN` и решение по доступу GitHub → LXC (порт 2232 наружу или self-hosted runner).
-2. **Домен `backspace-msu.ru`** — купить (250–350₽/год), NS на Cloudflare, A-записи на VPS
+1. **Домен `backspace-msu.ru`** — купить (250–350₽/год), NS на Cloudflare, A-записи на VPS
    168.113.172.81 (proxied=false), затем `certbot --nginx`.
-3. **Plane**: создать проект `Website` в workspace `Backspace_KS`, выдать API-токен →
+2. **Plane**: создать проект `Website` в workspace `Backspace_KS`, выдать API-токен →
    заполнить `PLANE_PROJECT_ID`, `PLANE_API_KEY` в `/opt/backspace/prod/.env` и staging.
-5. **Turnstile**: site key в `web/.env` (VITE_TURNSTILE_SITE_KEY), secret в `.env` стенда.
-6. **Контент**: тексты, лого, фото (из VK), контакты, девиз — к концу января.
-7. **15 почт** (12 кандов + 3 лида) — для Plane/GitHub-аккаунтов и онбординга.
+3. **Turnstile**: site key в `web/.env` (VITE_TURNSTILE_SITE_KEY), secret в `.env` стенда.
+4. **Контент**: тексты, лого, фото (из VK), контакты, девиз — к концу января.
+5. **15 почт** (12 кандов + 3 лида) — для Plane/GitHub-аккаунтов и онбординга.
 
 ## Что осталось до M0
 
