@@ -15,7 +15,7 @@
 | prod | `backspace-msu.ru` (HTTP через VPS, DNS ещё нет) | GET / 200, /healthz 200 |
 | Почта | tunnel → VPS postfix → maildir | тест-письмо `noreply@backspace-msu.ru` → `invites@` доставлено (status=sent, relay=virtual) |
 | Деплой | `/opt/backspace/shared/infra/scripts/deploy.sh` | staging и prod подняты с `TAG=local` |
-| CI-деплой | `deploy-staging.yml` в 4 репо + `smoke-staging.sh` | файлы готовы; ждут org и секреты |
+| CI-деплой | `deploy-staging.yml` в 4 репо + `smoke-staging.sh` | CI зелёный; деплой ждёт секреты `STAGING_*` |
 | Туннели | systemd `backspace-tunnel`, `backspace-mail-tunnel` | active, VPS 127.0.0.1:18120 и :2232 |
 | Бэкап | `backspace-backup.timer` 03:30 + cron 03:40 оффсайт | `staging.sql.gz` создан |
 | Логи | VictoriaLogs CT103: tag `backspace-staging/*`, время UTC | curl-запрос в VL вернул строки api/notify |
@@ -52,8 +52,9 @@ GitHub (2026-12-07): организация `MSO-Backspace` (Free) создан�
 
 ## Блокеры (нужно от Егора)
 
-1. **GitHub org `backspace-msu`** — создать через web UI (gh залогинен как egormswertik).
-   После этого: `git remote add origin ...` и push всех четырёх репо, включить ветки/защиту.
+1. **GitHub** — сделано: org `MSO-Backspace`, 4 публичных репо, защита main, зелёный CI.
+   Осталось для CI-деплоя: секреты `STAGING_SSH_KEY`, `STAGING_HOST`, `STAGING_SSH_PORT`,
+   `GHCR_TOKEN` и решение по доступу GitHub → LXC (порт 2232 наружу или self-hosted runner).
 2. **Домен `backspace-msu.ru`** — купить (250–350₽/год), NS на Cloudflare, A-записи на VPS
    168.113.172.81 (proxied=false), затем `certbot --nginx`.
 3. **Plane**: создать проект `Website` в workspace `Backspace_KS`, выдать API-токен →
@@ -64,7 +65,7 @@ GitHub (2026-12-07): организация `MSO-Backspace` (Free) создан�
 
 ## Что осталось до M0
 
-- push в GitHub + реальный CI (файлы готовы; нужен org). Для CI-деплоя по SSH решить:
+- push в GitHub + реальный CI — сделано. Для CI-деплоя по SSH решить:
   открывать `GatewayPorts` на VPS:2232 или ходить двойным прыжком — порт наружу не открываю без просьбы;
 - prod-стенд (compose готов, поднимется после домена/TLS);
 - онбординг-док и шаблон issue в Plane (пишется после проекта Website);
@@ -72,6 +73,6 @@ GitHub (2026-12-07): организация `MSO-Backspace` (Free) создан�
 
 ## Следующие шаги для меня
 
-1. Дождаться org/домена/token → push + DNS + TLS + prod deploy.
+1. Дождаться домена и Plane-токена → DNS + TLS + prod deploy; настроить секреты деплоя.
 2. Onboarding (`infra/docs/onboarding.md`) + Plane-проект и шаблон issue.
 3. Реальный тест письма через postfix VPS (без DRY_RUN) и чистая заявка на staging.
