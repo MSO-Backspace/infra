@@ -1,6 +1,6 @@
 # Статус каркаса (M0)
 
-Обновлено: 2026-12-07. Цель M0 — всё готово к старту обучения 11.01.2027.
+Обновлено: 2026-12-11. Цель M0 — всё готово к старту обучения 11.01.2027.
 
 ## Готово и проверено
 
@@ -11,9 +11,9 @@
 | notify (воркер outbox, smtp/plane) | `/home/hermes_user/BackSpace/notify` | 8 тестов, dry-run лог |
 | web (лендинг + форма, RU) | `/home/hermes_user/BackSpace/web` | lint, 3 теста, build |
 | LXC hermes-backspace | 192.168.1.80, VMID 120 | docker, nginx, systemd |
-| staging | `staging.backspace-msu.ru` (HTTP через VPS) | GET / 200, POST заявки 201, outbox `done`, `smoke-staging.sh` ok |
-| prod | `backspace-msu.ru` (HTTP через VPS, DNS ещё нет) | GET / 200, /healthz 200 |
-| Почта | tunnel → VPS postfix → maildir | тест-письмо `noreply@backspace-msu.ru` → `invites@` доставлено (status=sent, relay=virtual) |
+| staging | `https://staging.backspace-msu.ru` | HTTPS 200, `/healthz` 200, POST заявки 201 |
+| prod | `https://backspace-msu.ru`, `https://www.backspace-msu.ru` | HTTPS 200, HTTP→301, заявка 201 |
+| Почта | tunnel → VPS postfix + OpenDKIM | DKIM-подпись `s=backspace d=backspace-msu.ru`, `opendkim-testmsg` = OK; SPF и DMARC в DNS |
 | Деплой | `/opt/backspace/shared/infra/scripts/deploy.sh` | staging и prod подняты с `TAG=local` |
 | CI-деплой | `deploy-staging.yml` в 4 репо: push в main → rsync в `/opt/backspace/staging/src` → `sudo deploy.sh staging local` | прогон 07.12: все 4 зелёные, staging пересобран, `/healthz` ok |
 | Туннели | systemd `backspace-tunnel`, `backspace-mail-tunnel` | active, VPS `127.0.0.1:18120` и `0.0.0.0:2232` (только ключ, пароли в sshd LXC выключены) |
@@ -41,6 +41,13 @@
 пропускается, пока нет токена (коммит notify `ed831b8`); Telegram-канал удалён как не входивший в ТЗ. Замечание: OpenDKIM пока не подписывает новый домен — ключ и DNS
 добавляются вместе с покупкой домена.
 
+Домен и TLS (2026-12-11): `backspace-msu.ru` в Cloudflare (NS делегированы, зона active);
+A `@`, `www`, `staging` → `168.113.172.81`, proxied=false. Certbot (nginx) выпустил один
+сертификат на три имени, HTTP редиректит на HTTPS. DKIM: selector `backspace`, ключ
+`/etc/opendkim/keys/backspace-msu.ru/backspace.private`; в DNS — TXT `backspace._domainkey`
+(v=DKIM1…), SPF `v=spf1 ip4:168.113.172.81 -all`, DMARC `p=none rua=invites@egorm-swertik.ru`.
+Тестовое письмо прошло с валидной подписью.
+
 GitHub (2026-12-07): организация `MSO-Backspace` (Free), четыре публичных репо
 `api`, `notify`, `web`, `infra`, ветка `main`; защита: PR + 1 approve, обязательные
 проверки (`checks`, для сервисов ещё `image`), линейная история, запрет force-push.
@@ -55,13 +62,11 @@ CI зелёный. CI-деплой включён: секреты `STAGING_SSH_K
 
 ## Блокеры (нужно от Егора)
 
-1. **Домен `backspace-msu.ru`** — купить (250–350₽/год), NS на Cloudflare, A-записи на VPS
-   168.113.172.81 (proxied=false), затем `certbot --nginx`.
-2. **Plane**: создать проект `Website` в workspace `Backspace_KS`, выдать API-токен →
+1. **Plane**: создать проект `Website` в workspace `Backspace_KS`, выдать API-токен →
    заполнить `PLANE_PROJECT_ID`, `PLANE_API_KEY` в `/opt/backspace/prod/.env` и staging.
-3. **Turnstile**: site key в `web/.env` (VITE_TURNSTILE_SITE_KEY), secret в `.env` стенда.
-4. **Контент**: тексты, лого, фото (из VK), контакты, девиз — к концу января.
-5. **15 почт** (12 кандов + 3 лида) — для Plane/GitHub-аккаунтов и онбординга.
+2. **Turnstile**: site key в `web/.env` (VITE_TURNSTILE_SITE_KEY), secret в `.env` стенда.
+3. **Контент**: тексты, лого, фото (из VK), контакты, девиз — к концу января.
+4. **15 почт** (12 кандов + 3 лида) — для Plane/GitHub-аккаунтов и онбординга.
 
 ## Что осталось до M0
 
