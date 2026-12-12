@@ -34,7 +34,7 @@ Plane: https://plane.egorm-swertik.ru, workspace `Backspace_KS`.
 
 1. Project Settings → API tokens → создать токен (scope: issues).
 2. Записать в `/opt/backspace/prod/.env`:
-   `PLANE_PROJECT_ID=<uuid проекта>`, `PLANE_API_KEY=<токен>`, `PLANE_WORKSPACE_SLUG=backspace-ks`.
+   `PLANE_PROJECT_ID=d1186ed7-6cf4-445a-90e5-bf1daf566903` (проект Website), `PLANE_API_KEY=<токен>`, `PLANE_WORKSPACE_SLUG=trud-crut`.
 3. На staging то же самое (там креды не обязательны — стоит DRY_RUN=1).
 4. Проверка: заявка на staging → в логах notify `dry_run_plane`; на prod → issue в проекте
    с `external_id = application-<id>` (повторная отправка не создаёт дубль).

@@ -62,8 +62,10 @@ CI зелёный. CI-деплой включён: секреты `STAGING_SSH_K
 
 ## Блокеры (нужно от Егора)
 
-1. **Plane**: создать проект `Website` в workspace `Backspace_KS`, выдать API-токен →
-   заполнить `PLANE_PROJECT_ID`, `PLANE_API_KEY` в `/opt/backspace/prod/.env` и staging.
+1. ~~**Plane**: создать проект `Website`~~ — сделано 2026-12-12: проект `Website`
+   (`d1186ed7-6cf4-445a-90e5-bf1daf566903`) в workspace `trud-crut`, токен выпущен
+   и прописан в `/opt/backspace/{prod,staging}/.env` + `~/.env/plane.env`, notify перезапущен;
+   API-смоук create/delete issue прошёл. Внимание: slug workspace — `trud-crut`, не `backspace-ks`.
 2. **Turnstile**: site key в `web/.env` (VITE_TURNSTILE_SITE_KEY), secret в `.env` стенда.
 3. **Контент**: тексты, лого, фото (из VK), контакты, девиз — к концу января.
 4. **15 почт** (12 кандов + 3 лида) — для Plane/GitHub-аккаунтов и онбординга.
